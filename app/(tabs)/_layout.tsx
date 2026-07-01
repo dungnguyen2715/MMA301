@@ -1,6 +1,6 @@
-import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useCartStore } from "@/src/store/cart.store";
+import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
 export default function TabsLayout() {
   const count = useCartStore((state) => state.items.length);
@@ -25,6 +25,9 @@ export default function TabsLayout() {
         options={{
           title: "Cart",
           tabBarBadge: count > 0 ? count : undefined,
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="cart-outline" size={size} color={color} />
+          ),
         }}
       />
 

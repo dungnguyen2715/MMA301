@@ -21,7 +21,7 @@ export default function CartScreen() {
   // Trạng thái giỏ hàng trống trực quan hơn
   if (items.length === 0) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
+      <SafeAreaView style={styles.centerContainer} edges={["top"]}>
         <Text style={styles.emptyTitle}>Giỏ hàng trống</Text>
         <Text style={styles.emptySubtitle}>
           Hãy quay lại và chọn thêm sản phẩm nhé!
@@ -37,7 +37,7 @@ export default function CartScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
 
       <View style={styles.header}>

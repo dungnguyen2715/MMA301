@@ -44,7 +44,7 @@ export default function HomeScreen() {
   // Trạng thái Loading đẹp hơn
   if (loading) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
+      <SafeAreaView style={styles.centerContainer} edges={["top"]}>
         <ActivityIndicator size="large" color={COLORS.primary} />
         <Text style={styles.loadingText}>Đang tải sản phẩm...</Text>
       </SafeAreaView>
@@ -63,7 +63,7 @@ export default function HomeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
 
       {/* Phần Header cố định: Tiêu đề + Thanh tìm kiếm */}

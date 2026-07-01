@@ -38,7 +38,7 @@ export default function ProductDetail() {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
+      <SafeAreaView style={styles.centerContainer} edges={["top"]}>
         <ActivityIndicator size="large" color={COLORS.primary} />
       </SafeAreaView>
     );
@@ -46,7 +46,7 @@ export default function ProductDetail() {
 
   if (!product) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
+      <SafeAreaView style={styles.centerContainer} edges={["top"]}>
         <Text style={styles.errorText}>Không tìm thấy sản phẩm</Text>
         <TouchableOpacity style={styles.backBtn} onPress={() => router.back()}>
           <Text style={styles.backBtnText}>Quay lại</Text>
@@ -56,7 +56,7 @@ export default function ProductDetail() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       <View style={styles.header}>
         <TouchableOpacity
@@ -69,10 +69,9 @@ export default function ProductDetail() {
         <Text style={styles.headerTitle} numberOfLines={1}>
           Chi tiết
         </Text>
-        <View style={{ width: 60 }} /> {/* Giữ cân bằng layout */}
+        <View style={{ width: 60 }} /> 
       </View>
 
-      {/* Nội dung chi tiết sản phẩm */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
@@ -96,7 +95,7 @@ export default function ProductDetail() {
         </View>
       </ScrollView>
 
-      {/* Cố định nút Add to Cart ở dưới cùng */}
+
       <View style={styles.footerContainer}>
         <TouchableOpacity
           onPress={() => {

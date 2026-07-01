@@ -1,55 +1,133 @@
-import { View, Text, StyleSheet, TouchableOpacity, StatusBar } from "react-native";
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  StatusBar,
+  FlatList,
+  Switch,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 
+import { Ionicons } from "@expo/vector-icons";
+
 import { useAuthStore } from "../../src/store/auth.store";
+import { useOrderStore } from "../../src/store/order.store";
+
+
 import { COLORS } from "@/src/constants/color";
 import { SIZES } from "@/src/constants/sizes";
 
 export default function ProfileScreen() {
-  const { logout } = useAuthStore(); // Giả định store có thông tin user, nếu không có bạn có thể bỏ qua dòng hiển thị email
+  const { logout } = useAuthStore();
+
+  const orders = useOrderStore((state) => state.orders);
+
+
 
   const handleLogout = async () => {
     await logout();
+
     router.replace("/(auth)/login");
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <StatusBar barStyle="dark-content" />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Tài khoản</Text>
-      </View>
+      <FlatList
+        data={orders.slice(0, 3)}
+        keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <>
+            <Text style={styles.headerTitle}>Tài khoản</Text>
 
-      {/* Khu vực thông tin cá nhân */}
-      <View style={styles.content}>
-        <View style={styles.profileCard}>
-          {/* Avatar giả lập (Placeholder Avatar) */}
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {"U"}
+            <View style={styles.profileCard}>
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>U</Text>
+              </View>
+
+              <Text style={styles.userName}>Người dùng ứng dụng</Text>
+
+              <Text style={styles.userEmail}>user@example.com</Text>
+            </View>
+
+            <View style={styles.section}>
+              <TouchableOpacity
+                style={styles.menuItem}
+                // onPress={() => router.push("/orders")}
+              >
+                <View style={styles.menuLeft}>
+                  <Ionicons
+                    name="bag-outline"
+                    size={22}
+                    color={COLORS.primary}
+                  />
+
+                  <Text style={styles.menuText}>Đơn hàng của tôi</Text>
+                </View>
+
+                <Ionicons
+                  name="chevron-forward"
+                  size={20}
+                  color={COLORS.textMuted}
+                />
+              </TouchableOpacity>
+
+              <View style={styles.menuItem}>
+                <View style={styles.menuLeft}>
+                  <Ionicons
+                    name="moon-outline"
+                    size={22}
+                    color={COLORS.primary}
+                  />
+
+                  <Text style={styles.menuText}>Chế độ tối</Text>
+                </View>
+
+               
+              </View>
+
+              <View style={styles.menuItem}>
+                <View style={styles.menuLeft}>
+                  <Ionicons
+                    name="information-circle-outline"
+                    size={22}
+                    color={COLORS.primary}
+                  />
+
+                  <Text style={styles.menuText}>Phiên bản</Text>
+                </View>
+
+                <Text style={styles.version}>1.0.0</Text>
+              </View>
+            </View>
+
+            <Text style={styles.orderTitle}>Đơn hàng gần đây</Text>
+          </>
+        }
+        renderItem={({ item }) => (
+          <View style={styles.orderCard}>
+            <Text style={styles.orderId}>#{item.id}</Text>
+
+            <Text style={styles.orderDate}>
+              {new Date(item.createdAt).toLocaleDateString()}
             </Text>
-          </View>
-          
-          <View style={styles.infoContainer}>
-            <Text style={styles.userName}>Người dùng ứng dụng</Text>
-            <Text style={styles.userEmail}>{"user@example.com"}</Text>
-          </View>
-        </View>
 
-        {/* Nút hành động */}
-        <View style={styles.actionContainer}>
-          <TouchableOpacity
-            onPress={handleLogout}
-            activeOpacity={0.8}
-            style={styles.logoutBtn}
-          >
-            <Text style={styles.logoutBtnText}>Đăng xuất</Text>
+            <Text style={styles.orderPrice}>${item.total.toFixed(2)}</Text>
+          </View>
+        )}
+        ListFooterComponent={
+          <TouchableOpacity onPress={handleLogout} style={styles.logoutBtn}>
+            <Text style={styles.logoutText}>Đăng xuất</Text>
           </TouchableOpacity>
-        </View>
-      </View>
+        }
+        contentContainerStyle={{
+          padding: SIZES.padding,
+        }}
+        showsVerticalScrollIndicator={false}
+      />
     </SafeAreaView>
   );
 }
@@ -59,79 +137,122 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: COLORS.background,
   },
-  header: {
-    paddingHorizontal: SIZES.padding,
-    paddingVertical: SIZES.base * 1.5,
-    backgroundColor: COLORS.background,
-  },
+
   headerTitle: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: "700",
     color: COLORS.text,
+    marginBottom: 20,
   },
-  content: {
-    flex: 1,
-    paddingHorizontal: SIZES.padding,
-    justifyContent: "space-between", // Đẩy nút Đăng xuất xuống dưới cho thoáng layout
-    paddingBottom: SIZES.padding * 1.5,
-  },
+
   profileCard: {
-    flexDirection: "row",
     backgroundColor: COLORS.surface,
     borderRadius: SIZES.radius,
-    padding: SIZES.padding,
-    marginTop: SIZES.base,
+    padding: SIZES.padding * 1.5,
     alignItems: "center",
-    shadowColor: "#0F172A",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.03,
-    shadowRadius: 6,
-    elevation: 2,
+    marginBottom: 20,
   },
+
   avatar: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
-    backgroundColor: COLORS.primary + "15", // Màu primary nhưng làm mờ dạng nhạt
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    backgroundColor: COLORS.primary + "20",
     justifyContent: "center",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: COLORS.primary + "30",
+    marginBottom: 14,
   },
+
   avatarText: {
-    fontSize: 22,
+    fontSize: 32,
     fontWeight: "700",
     color: COLORS.primary,
   },
-  infoContainer: {
-    marginLeft: SIZES.padding,
-    flex: 1,
-  },
+
   userName: {
-    fontSize: 18,
-    fontWeight: "600",
+    fontSize: 20,
+    fontWeight: "700",
     color: COLORS.text,
   },
+
   userEmail: {
     fontSize: 14,
     color: COLORS.textMuted,
-    marginTop: 2,
+    marginTop: 4,
   },
-  actionContainer: {
-    marginTop: SIZES.padding,
-  },
-  logoutBtn: {
+
+  section: {
     backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.error + "40", // Viền màu đỏ nhạt tạo điểm nhấn nhẹ nhàng
-    paddingVertical: SIZES.padding,
+    borderRadius: SIZES.radius,
+    marginBottom: 24,
+  },
+
+  menuItem: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: SIZES.padding,
+    borderBottomWidth: 1,
+    borderBottomColor: COLORS.border,
+  },
+
+  menuLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+
+  menuText: {
+    marginLeft: 12,
+    fontSize: 16,
+    color: COLORS.text,
+  },
+
+  version: {
+    color: COLORS.textMuted,
+  },
+
+  orderTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: COLORS.text,
+    marginBottom: 12,
+  },
+
+  orderCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: SIZES.radius,
+    padding: SIZES.padding,
+    marginBottom: 12,
+  },
+
+  orderId: {
+    fontWeight: "700",
+    color: COLORS.text,
+  },
+
+  orderDate: {
+    color: COLORS.textMuted,
+    marginTop: 4,
+  },
+
+  orderPrice: {
+    marginTop: 8,
+    color: COLORS.primary,
+    fontWeight: "700",
+  },
+
+  logoutBtn: {
+    backgroundColor: COLORS.error,
+    padding: SIZES.padding,
     borderRadius: SIZES.radius,
     alignItems: "center",
-    justifyContent: "center",
+    marginTop: 30,
+    marginBottom: 30,
   },
-  logoutBtnText: {
-    color: COLORS.error, // Chuyển chữ sang màu đỏ nguy hiểm
+
+  logoutText: {
+    color: "#fff",
+    fontWeight: "700",
     fontSize: 16,
-    fontWeight: "600",
   },
 });

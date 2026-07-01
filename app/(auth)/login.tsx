@@ -41,7 +41,7 @@ export default function LoginScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
       
       {/* Giúp đẩy form lên khi bàn phím ảo xuất hiện trên mobile */}

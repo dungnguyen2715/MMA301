@@ -20,6 +20,7 @@ import { useCartStore } from "../src/store/cart.store";
 import { checkoutSchema } from "@/src/utils/checkout.schema";
 import { COLORS } from "@/src/constants/color";
 import { SIZES } from "@/src/constants/sizes";
+import { useOrderStore } from "@/src/store/order.store";
 
 interface FormData {
   name: string;
@@ -43,32 +44,45 @@ export default function CheckoutScreen() {
       address: "",
     },
   });
+  const addOrder = useOrderStore((state) => state.addOrder);
 
-  const onSubmit = (data: FormData) => {
-    Alert.alert(
-      "Đặt hàng thành công",
-      `Họ tên: ${data.name}\nEmail: ${data.email}\nĐịa chỉ: ${data.address}\nSố lượng: ${items.length} món\nTổng tiền: $${total().toFixed(2)}`,
-      [
-        {
-          text: "OK",
-          onPress: () => {
-            clearCart();
-            reset();
-            router.replace("/(tabs)/home");
-          },
+  const onSubmit = async (data: FormData) => {
+    await addOrder({
+      id: Date.now().toString(),
+
+      customerName: data.name,
+
+      email: data.email,
+
+      address: data.address,
+
+      items,
+
+      total: total(),
+
+      createdAt: new Date().toISOString(),
+    });
+
+    Alert.alert("Order Success", "Đặt hàng thành công", [
+      {
+        text: "OK",
+        onPress: () => {
+          clearCart();
+
+          router.replace("/(tabs)/profile");
         },
-      ],
-    );
+      },
+    ]);
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <StatusBar barStyle="dark-content" backgroundColor={COLORS.background} />
 
       {/* Header điều hướng */}
       <View style={styles.header}>
-        <TouchableOpacity 
-          onPress={() => router.back()} 
+        <TouchableOpacity
+          onPress={() => router.back()}
           style={styles.headerBackBtn}
           activeOpacity={0.7}
         >
@@ -148,7 +162,11 @@ export default function CheckoutScreen() {
                     onChangeText={onChange}
                     multiline
                     textAlignVertical="top"
-                    style={[styles.input, styles.textArea, errors.address && styles.inputError]}
+                    style={[
+                      styles.input,
+                      styles.textArea,
+                      errors.address && styles.inputError,
+                    ]}
                   />
                 )}
               />
